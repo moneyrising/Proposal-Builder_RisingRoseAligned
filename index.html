@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Vendor Proposal Builder</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #111110;
+  --ink2: #48473f;
+  --ink3: #908e84;
+  --border: #e4e3dd;
+  --border2: #cccbc3;
+  --bg: #f7f6f2;
+  --surf: #ffffff;
+  --surf2: #f0efe9;
+  --surf3: #e8e7e0;
+  --accent: #1a4731;
+  --accent2: #276042;
+  --accent-bg: #eaf3ee;
+  --accent-border: #b3d4be;
+  --amber: #92540a;
+  --amber-bg: #fdf3e3;
+  --amber-border: #e8c98a;
+  --red: #8b1a1a;
+  --red-bg: #fdf0f0;
+  --red-border: #e8aaaa;
+  --blue: #1a3a6e;
+  --blue-bg: #eef3fc;
+  --blue-border: #b0c4e8;
+  --r: 6px;
+  --r2: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* ---- Layout ---- */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--surf);
+  border-right: 1px solid var(--border);
+  padding: 1.75rem 0;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  padding: 0 1.25rem 1.5rem;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.sidebar-logo span { display: block; font-size: 10px; font-weight: 400; color: var(--ink3); letter-spacing: 0.04em; margin-top: 2px; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 1.25rem; cursor: pointer;
+  font-size: 13px; color: var(--ink2);
+  border-left: 2px solid transparent;
+  transition: all 0.12s;
+  user-select: none;
+}
+.nav-item:hover { background: var(--surf2); color: var(--ink); }
+.nav-item.active { background: var(--accent-bg); color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+.nav-item.done .nav-num { background: var(--accent); color: #fff; border-color: var(--accent); }
+.nav-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; flex-shrink: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--ink3);
+}
+.nav-item.active .nav-num { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.main { flex: 1; padding: 2.5rem 2rem; max-width: 740px; }
+
+/* ---- Type ---- */
+.section-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink3); margin-bottom: 0.5rem;
+}
+.section-heading {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+  color: var(--ink); margin-bottom: 0.4rem;
+}
+.section-body { font-size: 14px; color: var(--ink2); line-height: 1.7; margin-bottom: 1.75rem; }
+
+/* ---- Panels ---- */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ---- Cards ---- */
+.card {
+  background: var(--surf); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 1.5rem; margin-bottom: 1.25rem;
+}
+.card-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 1rem; font-family: 'Syne', sans-serif; letter-spacing: 0.01em; }
+
+.callout {
+  border-radius: var(--r); padding: 0.875rem 1.125rem;
+  font-size: 13px; line-height: 1.65; margin-bottom: 1.25rem;
+}
+.callout-blue { background: var(--blue-bg); border: 1px solid var(--blue-border); color: var(--blue); }
+.callout-amber { background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber); }
+.callout-green { background: var(--accent-bg); border: 1px solid var(--accent-border); color: var(--accent); }
+.callout-red { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red); }
+
+/* ---- Form ---- */
+.field { margin-bottom: 1.1rem; }
+.label { font-size: 12px; font-weight: 500; color: var(--ink2); margin-bottom: 5px; display: block; font-family: 'Syne', sans-serif; letter-spacing: 0.02em; }
+.hint { font-size: 11px; color: var(--ink3); margin-top: 4px; }
+
+input[type=text], input[type=number], select, textarea {
+  width: 100%; padding: 8px 11px;
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 14px;
+  color: var(--ink); background: var(--surf);
+  border: 1px solid var(--border2); border-radius: var(--r);
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--accent2);
+  box-shadow: 0 0 0 3px rgba(39,96,66,0.12);
+}
+textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+select { cursor: pointer; }
+
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+@media (max-width:640px) { .g2,.g3 { grid-template-columns: 1fr; } }
+
+/* ---- Chips ---- */
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 0.75rem; }
+.chip {
+  padding: 5px 13px; border-radius: 99px;
+  border: 1px solid var(--border2); background: var(--surf);
+  font-size: 12px; color: var(--ink2); cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.1s; user-select: none;
+}
+.chip:hover { border-color: var(--accent2); color: var(--accent); }
+.chip.on { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); font-weight: 500; }
+
+/* ---- Toggle buttons ---- */
+.toggle-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 0.75rem; }
+.tbtn {
+  padding: 5px 14px; border-radius: 99px;
+  border: 1px solid var(--border2); background: var(--surf);
+  font-size: 12px; color: var(--ink2); cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.1s; user-select: none;
+}
+.tbtn:hover { border-color: var(--accent2); }
+.tbtn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* ---- Cost table ---- */
+.cost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cost-table th {
+  text-align: left; font-size: 10px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink3); padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'IBM Plex Mono', monospace;
+}
+.cost-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.cost-table tr:last-child td { border-bottom: none; }
+.cost-table input[type=number] { width: 90px; padding: 5px 7px; font-size: 13px; }
+.cost-table input[type=text] { font-size: 13px; }
+.cost-table select { width: 80px; font-size: 12px; padding: 5px 6px; }
+.cost-table .sub-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-align: right; }
+.cost-table .total-row td { font-weight: 600; background: var(--surf2); }
+.add-row-btn { font-size: 12px; color: var(--ink3); background: none; border: none; cursor: pointer; padding: 6px 8px; font-family: 'IBM Plex Sans', sans-serif; }
+.add-row-btn:hover { color: var(--accent); }
+
+/* ---- Summary bar ---- */
+.sum-bar {
+  display: flex; gap: 1px; background: var(--border);
+  border-radius: var(--r2); overflow: hidden; margin: 1.25rem 0;
+  flex-wrap: wrap;
+}
+.sum-cell { flex: 1; min-width: 110px; background: var(--surf); padding: 1rem 1.1rem; }
+.sum-cell.hi { background: var(--accent); }
+.sum-cell .sc-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink3); margin-bottom: 4px; font-family: 'IBM Plex Mono', monospace; }
+.sum-cell.hi .sc-lbl { color: rgba(255,255,255,0.7); }
+.sum-cell .sc-val { font-family: 'IBM Plex Mono', monospace; font-size: 19px; font-weight: 500; color: var(--ink); }
+.sum-cell.hi .sc-val { color: #fff; font-size: 21px; }
+.sum-cell .sc-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+.sum-cell.hi .sc-sub { color: rgba(255,255,255,0.6); }
+
+/* ---- Margin slider ---- */
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 3px;
+  background: var(--border2); border-radius: 99px;
+  outline: none; border: none; margin: 8px 0;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 17px; height: 17px;
+  border-radius: 50%; background: var(--accent); cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+
+/* ---- Strategy cards ---- */
+.strat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+@media (max-width:560px) { .strat-grid { grid-template-columns: 1fr; } }
+.strat-card {
+  border: 1.5px solid var(--border); border-radius: var(--r2);
+  padding: 1.1rem 1.25rem; cursor: pointer; transition: all 0.12s;
+  position: relative; user-select: none;
+}
+.strat-card:hover { border-color: var(--accent2); }
+.strat-card.on { border-color: var(--accent); background: var(--accent-bg); }
+.sc-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.sc-desc { font-size: 12px; color: var(--ink2); line-height: 1.55; margin-bottom: 0.6rem; }
+.sc-best { font-size: 11px; color: var(--ink3); }
+.sc-best b { color: var(--accent); }
+.sc-badge {
+  display: none; position: absolute; top: 8px; right: 8px;
+  background: var(--accent); color: #fff; font-size: 9px;
+  font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.strat-card.on .sc-badge { display: block; }
+
+/* ---- Gauge ---- */
+.gauge-wrap { margin: 0.75rem 0; }
+.gauge-label { font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+.gauge-track { height: 8px; background: var(--surf3); border-radius: 99px; overflow: hidden; }
+.gauge-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease, background 0.3s; }
+
+/* ---- Negotiation score ---- */
+.score-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.score-row .sr-lbl { font-size: 12px; color: var(--ink2); min-width: 150px; }
+.score-row .sr-bar { flex: 1; }
+.score-row .sr-val { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; min-width: 36px; text-align: right; }
+
+/* ---- Draft output ---- */
+.draft-box {
+  background: var(--surf2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 1.5rem;
+  font-size: 13px; line-height: 1.8;
+  color: var(--ink); white-space: pre-wrap;
+  margin-top: 1rem; font-family: 'IBM Plex Sans', sans-serif;
+}
+.draft-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink3); margin-bottom: 6px;
+}
+
+/* ---- Buttons ---- */
+.btn-row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 1.25rem; }
+.btn {
+  padding: 8px 18px; border-radius: var(--r);
+  font-size: 13px; font-weight: 500; font-family: 'IBM Plex Sans', sans-serif;
+  cursor: pointer; transition: all 0.12s; border: none; line-height: 1;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-ghost { background: transparent; color: var(--ink2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--surf2); }
+.btn-sm { padding: 6px 13px; font-size: 12px; }
+
+/* ---- Divider ---- */
+hr { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+/* ---- Mobile sidebar ---- */
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .main { padding: 1.5rem 1rem; }
+  .mobile-nav { display: flex; overflow-x: auto; gap: 6px; padding: 1rem; background: var(--surf); border-bottom: 1px solid var(--border); }
+  .mob-tab { padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border2); font-size: 12px; white-space: nowrap; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; }
+  .mob-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+}
+@media (min-width: 701px) { .mobile-nav { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="mobile-nav" id="mobileNav"></div>
+
+<div class="app">
+<nav class="sidebar">
+  <div class="sidebar-logo">Proposal Builder<span>Vendor contracting tool</span></div>
+  <div class="nav-item active" id="nav0" onclick="goTab(0)"><div class="nav-num">1</div> Setup</div>
+  <div class="nav-item" id="nav1" onclick="goTab(1)"><div class="nav-num">2</div> Cost Floor</div>
+  <div class="nav-item" id="nav2" onclick="goTab(2)"><div class="nav-num">3</div> Pricing Strategy</div>
+  <div class="nav-item" id="nav3" onclick="goTab(3)"><div class="nav-num">4</div> Travel</div>
+  <div class="nav-item" id="nav4" onclick="goTab(4)"><div class="nav-num">5</div> Proposal Draft</div>
+  <div class="nav-item" id="nav5" onclick="goTab(5)"><div class="nav-num">6</div> Negotiation</div>
+</nav>
+
+<main class="main">
+
+<!-- ======== TAB 1: SETUP ======== -->
+<div class="panel active" id="tab0">
+  <div class="section-eyebrow">Section 1 of 6</div>
+  <div class="section-heading">Contract context</div>
+  <div class="section-body">Describe the engagement. This information is used throughout all drafts and calculations.</div>
+
+  <div class="card">
+    <div class="g2">
+      <div class="field">
+        <label class="label">Your name or business name</label>
+        <input type="text" id="s_vendor" placeholder=""/>
+      </div>
+      <div class="field">
+        <label class="label">Client or hiring organization</label>
+        <input type="text" id="s_client" placeholder=""/>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Description of services you are providing</label>
+      <input type="text" id="s_service" placeholder="e.g. training facilitation, consulting, technical services, program delivery…"/>
+      <div class="hint">Plain language — this becomes your proposal language</div>
+    </div>
+    <div class="field">
+      <label class="label">Primary deliverable type</label>
+      <div class="chips" id="deliverableChips">
+        <div class="chip" onclick="soloChip(this,'deliverable')">Sessions / workshops</div>
+        <div class="chip" onclick="soloChip(this,'deliverable')">Consulting hours</div>
+        <div class="chip" onclick="soloChip(this,'deliverable')">Reports / documents</div>
+        <div class="chip" onclick="soloChip(this,'deliverable')">Ongoing support / retainer</div>
+        <div class="chip" onclick="soloChip(this,'deliverable')">Project with milestones</div>
+        <div class="chip" onclick="soloChip(this,'deliverable')">Product / licensed content</div>
+        <div class="chip" onclick="soloChip(this,'deliverable')">Other</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Client type</label>
+      <div class="chips" id="clientTypeChips">
+        <div class="chip" onclick="soloChip(this,'clientType')">Government / public agency</div>
+        <div class="chip" onclick="soloChip(this,'clientType')">School / educational institution</div>
+        <div class="chip" onclick="soloChip(this,'clientType')">Nonprofit / foundation</div>
+        <div class="chip" onclick="soloChip(this,'clientType')">Healthcare organization</div>
+        <div class="chip" onclick="soloChip(this,'clientType')">Private company</div>
+        <div class="chip" onclick="soloChip(this,'clientType')">Startup</div>
+        <div class="chip" onclick="soloChip(this,'clientType')">Individual / small business</div>
+        <div class="chip" onclick="soloChip(this,'clientType')">Other</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Does this engagement require travel?</label>
+      <div class="toggle-row">
+        <button class="tbtn on" onclick="toggleTravel(false,this)">No travel</button>
+        <button class="tbtn" onclick="toggleTravel(true,this)">Travel required</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="saveSetup();goTab(1)">Continue →</button>
+  </div>
+</div>
+
+<!-- ======== TAB 2: COST FLOOR ======== -->
+<div class="panel" id="tab1">
+  <div class="section-eyebrow">Section 2 of 6</div>
+  <div class="section-heading">Cost floor calculator</div>
+  <div class="section-body">Enter what this engagement costs you. The result is your floor — the minimum you must charge before any profit. Never quote below it.</div>
+
+  <div class="callout callout-blue">Your floor is not your price. It is the number below which you lose money. Every dollar above it is negotiable margin.</div>
+
+  <div class="card">
+    <div class="card-title">Direct costs — costs tied specifically to this engagement</div>
+    <table class="cost-table" id="directTable">
+      <thead>
+        <tr>
+          <th style="width:38%">Item</th>
+          <th style="width:13%">Unit</th>
+          <th style="width:12%">Qty</th>
+          <th style="width:15%">Rate ($)</th>
+          <th style="width:12%;text-align:right">Subtotal</th>
+          <th style="width:10%"></th>
+        </tr>
+      </thead>
+      <tbody id="directBody">
+      </tbody>
+    </table>
+    <button class="add-row-btn" onclick="addDirectRow()">+ Add cost item</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Indirect costs — overhead you allocate to this engagement</div>
+    <div class="callout callout-amber" style="margin-bottom:1rem;">Include a proportional share of what it costs to run your business: insurance, software, admin time, business development. These are real costs even when they feel invisible.</div>
+    <table class="cost-table" id="indirectTable">
+      <thead>
+        <tr>
+          <th style="width:40%">Item</th>
+          <th style="width:18%">Monthly ($)</th>
+          <th style="width:18%">% to this job</th>
+          <th style="width:14%;text-align:right">Subtotal</th>
+          <th style="width:10%"></th>
+        </tr>
+      </thead>
+      <tbody id="indirectBody">
+      </tbody>
+    </table>
+    <button class="add-row-btn" onclick="addIndirectRow()">+ Add overhead item</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Target profit margin</div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <input type="range" min="0" max="80" value="25" id="marginSlider" oninput="syncMargin();calcFloor()" style="flex:1"/>
+      <span id="marginLabel" style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:500;color:var(--accent);min-width:44px;text-align:right;">25%</span>
+    </div>
+    <div class="hint" style="margin-top:4px;">Added on top of your total costs. Typical range: services 20–40% · consulting 25–50% · products 30–60%</div>
+  </div>
+
+  <div class="sum-bar" id="floorBar">
+    <div class="sum-cell"><div class="sc-lbl">Direct</div><div class="sc-val" id="fb_direct">$0</div></div>
+    <div class="sum-cell"><div class="sc-lbl">Indirect</div><div class="sc-val" id="fb_indirect">$0</div></div>
+    <div class="sum-cell"><div class="sc-lbl">Total cost</div><div class="sc-val" id="fb_total">$0</div></div>
+    <div class="sum-cell"><div class="sc-lbl">Margin</div><div class="sc-val" id="fb_margin">25%</div></div>
+    <div class="sum-cell hi"><div class="sc-lbl">Your floor price</div><div class="sc-val" id="fb_floor">$0</div><div class="sc-sub">Minimum to quote</div></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="goTab(0)">← Back</button>
+    <button class="btn btn-primary" onclick="goTab(2)">Continue →</button>
+  </div>
+</div>
+
+<!-- ======== TAB 3: PRICING STRATEGY ======== -->
+<div class="panel" id="tab2">
+  <div class="section-eyebrow">Section 3 of 6</div>
+  <div class="section-heading">Pricing strategy</div>
+  <div class="section-body">Your floor is set. Choose how to structure your pricing for this engagement. Each model carries different risk and revenue trade-offs.</div>
+
+  <div class="card">
+    <div class="card-title">Choose a pricing model</div>
+    <div class="strat-grid">
+      <div class="strat-card" id="sc_unit" onclick="pickStrat('unit')">
+        <div class="sc-badge">Selected</div>
+        <div class="sc-name">Unit-based</div>
+        <div class="sc-desc">Fixed price per deliverable — session, hour, day, report, or other unit. Client pays for what they use.</div>
+        <div class="sc-best">Best when: <b>scope varies, new client, or deliverables are discrete</b></div>
+      </div>
+      <div class="strat-card" id="sc_value" onclick="pickStrat('value')">
+        <div class="sc-badge">Selected</div>
+        <div class="sc-name">Value-based</div>
+        <div class="sc-desc">Price to the outcome or transformation delivered, not your time. Premium justified by measurable impact.</div>
+        <div class="sc-best">Best when: <b>strong track record, ROI is clear, private sector client</b></div>
+      </div>
+      <div class="strat-card" id="sc_pilot" onclick="pickStrat('pilot')">
+        <div class="sc-badge">Selected</div>
+        <div class="sc-name">Pilot / scoped test</div>
+        <div class="sc-desc">A defined, time-limited engagement at a set price. Reduces commitment for new clients while you demonstrate value.</div>
+        <div class="sc-best">Best when: <b>new relationship, public procurement process, proving concept</b></div>
+      </div>
+      <div class="strat-card" id="sc_annual" onclick="pickStrat('annual')">
+        <div class="sc-badge">Selected</div>
+        <div class="sc-name">Annual / long-term contract</div>
+        <div class="sc-desc">Total deliverables at a flat contract rate. Client gets volume certainty; you get income predictability.</div>
+        <div class="sc-best">Best when: <b>recurring need, established relationship, budget-cycle client</b></div>
+      </div>
+    </div>
+
+    <div id="stratTradeoffs" style="display:none;" class="callout callout-blue"></div>
+  </div>
+
+  <div class="card" id="priceCard">
+    <div class="card-title">Set your quoted price</div>
+    <div id="priceInputs"><div class="callout callout-blue">Select a pricing model above to unlock inputs.</div></div>
+
+    <div id="priceCompare" style="display:none;margin-top:1rem;">
+      <hr>
+      <div class="card-title" style="margin-bottom:0.75rem;">Comparison: floor vs. quote</div>
+      <div class="score-row"><div class="sr-lbl">Your floor price</div><div class="sr-bar"><div class="gauge-track"><div class="gauge-fill" style="width:100%;background:var(--border2)"></div></div></div><div class="sr-val" id="pc_floor">$0</div></div>
+      <div class="score-row"><div class="sr-lbl">Your quoted price</div><div class="sr-bar"><div class="gauge-track"><div id="pc_quotebar" class="gauge-fill" style="width:0%;background:var(--accent)"></div></div></div><div class="sr-val" id="pc_quote">$0</div></div>
+      <div class="score-row"><div class="sr-lbl">Negotiation headroom</div><div class="sr-bar"><div class="gauge-track"><div id="pc_roombar" class="gauge-fill" style="width:0%;background:#d4851a"></div></div></div><div class="sr-val" id="pc_room">$0</div></div>
+      <div class="callout callout-green" id="pc_verdict" style="margin-top:0.75rem;"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="goTab(1)">← Back</button>
+    <button class="btn btn-primary" id="stratNextBtn" onclick="stratNext()">Continue →</button>
+  </div>
+</div>
+
+<!-- ======== TAB 4: TRAVEL ======== -->
+<div class="panel" id="tab3">
+  <div class="section-eyebrow">Section 4 of 6</div>
+  <div class="section-heading">Travel costs</div>
+  <div class="section-body">Travel is a pass-through cost — it is reimbursed by the client, not profit. It must be included in or alongside your quoted price.</div>
+
+  <div class="card">
+    <div class="card-title">Billing method</div>
+    <div class="toggle-row" id="travelModeRow">
+      <button class="tbtn on" onclick="setTMode('flat',this)">Flat fee per trip</button>
+      <button class="tbtn" onclick="setTMode('mileage',this)">IRS mileage rate</button>
+      <button class="tbtn" onclick="setTMode('actual',this)">Actual receipts</button>
+      <button class="tbtn" onclick="setTMode('combo',this)">Flat + receipts</button>
+    </div>
+    <div class="hint">Flat fee is simpler to invoice. Mileage works when distance varies. Use actual receipts for flights and lodging.</div>
+  </div>
+
+  <div class="card" id="travelInputCard">
+    <div id="travelCoreInputs">
+      <div class="g2">
+        <div class="field">
+          <label class="label">Number of trips (total engagement)</label>
+          <input type="number" id="t_trips" value="1" min="0" step="1" oninput="calcTravel()"/>
+        </div>
+        <div class="field">
+          <label class="label" id="t_rateLabel">Flat fee per trip ($)</label>
+          <input type="number" id="t_rate" value="0" min="0" step="25" oninput="calcTravel()"/>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="field">
+        <label class="label">Lodging per night ($) — enter 0 if day trips</label>
+        <input type="number" id="t_lodging" value="0" min="0" step="10" oninput="calcTravel()"/>
+      </div>
+      <div class="field">
+        <label class="label">Nights per trip</label>
+        <input type="number" id="t_nights" value="0" min="0" step="1" oninput="calcTravel()"/>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Other per-trip costs — tolls, parking, transit ($)</label>
+      <input type="number" id="t_other" value="0" min="0" step="5" oninput="calcTravel()"/>
+    </div>
+  </div>
+
+  <div class="sum-bar">
+    <div class="sum-cell"><div class="sc-lbl">Base / trip</div><div class="sc-val" id="tv_base">$0</div></div>
+    <div class="sum-cell"><div class="sc-lbl">Lodging / trip</div><div class="sc-val" id="tv_lodge">$0</div></div>
+    <div class="sum-cell"><div class="sc-lbl">Other / trip</div><div class="sc-val" id="tv_other">$0</div></div>
+    <div class="sum-cell"><div class="sc-lbl">Trips</div><div class="sc-val" id="tv_trips">0</div></div>
+    <div class="sum-cell hi"><div class="sc-lbl">Total travel</div><div class="sc-val" id="tv_total">$0</div><div class="sc-sub">Add to contract total</div></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="goTab(2)">← Back</button>
+    <button class="btn btn-primary" onclick="goTab(4)">Continue →</button>
+  </div>
+</div>
+
+<!-- ======== TAB 5: PROPOSAL DRAFT ======== -->
+<div class="panel" id="tab4">
+  <div class="section-eyebrow">Section 5 of 6</div>
+  <div class="section-heading">Proposal draft</div>
+  <div class="section-body">Fill in the remaining details. The tool assembles a complete, copy-ready proposal text from your inputs.</div>
+
+  <div class="card">
+    <div class="g2">
+      <div class="field">
+        <label class="label">Proposal date</label>
+        <input type="text" id="p_date" placeholder="e.g. March 2026"/>
+      </div>
+      <div class="field">
+        <label class="label">Proposed start date</label>
+        <input type="text" id="p_start" placeholder="e.g. June 2026 or Upon signing"/>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Scope statement — what you will deliver</label>
+      <textarea id="p_scope" placeholder="Describe the specific deliverables, volume, and time frame. Be concrete."></textarea>
+    </div>
+    <div class="field">
+      <label class="label">Your relevant qualifications</label>
+      <textarea id="p_quals" placeholder="Credentials, years of experience, relevant past contracts, certifications."></textarea>
+    </div>
+    <div class="field">
+      <label class="label">Exclusions — what is NOT included</label>
+      <textarea id="p_exclusions" placeholder="e.g. Travel beyond defined region, printing costs beyond included materials, after-hours support…" style="min-height:60px;"></textarea>
+      <div class="hint">Clear exclusions reduce scope disputes</div>
+    </div>
+    <div class="field">
+      <label class="label">Payment terms</label>
+      <div class="toggle-row">
+        <button class="tbtn on" onclick="setPT('Net 30',this)">Net 30</button>
+        <button class="tbtn" onclick="setPT('Net 45',this)">Net 45</button>
+        <button class="tbtn" onclick="setPT('Net 60',this)">Net 60</button>
+        <button class="tbtn" onclick="setPT('50% upfront / 50% on completion',this)">50/50</button>
+        <button class="tbtn" onclick="setPT('Due on receipt',this)">Due on receipt</button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Cancellation policy</label>
+      <div class="toggle-row">
+        <button class="tbtn on" onclick="setCP('Full fee for cancellations under 48 hours notice; 50% fee for cancellations under 7 days; no charge beyond 7 days (except non-recoverable travel).',this)">Standard</button>
+        <button class="tbtn" onclick="setCP('Full fee for cancellations under 7 days; 50% fee for cancellations under 14 days.',this)">Strict</button>
+        <button class="tbtn" onclick="setCP('No cancellation fee with 24 or more hours notice, except for non-refundable travel already booked.',this)">Flexible</button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label">Proposal valid for (days)</label>
+      <input type="number" id="p_valid" value="30" min="7" step="7" style="width:100px;"/>
+    </div>
+  </div>
+
+  <div class="btn-row" style="margin-bottom:1rem;">
+    <button class="btn btn-primary" onclick="buildDraft()">Generate proposal →</button>
+  </div>
+
+  <div id="draftArea" style="display:none;">
+    <div class="draft-eyebrow">Generated proposal</div>
+    <div class="draft-box" id="draftText"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost btn-sm" onclick="copyDraft()">Copy text</button>
+      <button class="btn btn-ghost btn-sm" onclick="goTab(5)">Go to negotiation →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== TAB 6: NEGOTIATION ======== -->
+<div class="panel" id="tab5">
+  <div class="section-eyebrow">Section 6 of 6</div>
+  <div class="section-heading">Negotiation tools</div>
+  <div class="section-body">Evaluate any offer against your floor. Get a scored assessment and a ready-to-use response draft.</div>
+
+  <div class="card">
+    <div class="card-title">What is your situation?</div>
+    <div class="chips">
+      <div class="chip on" onclick="setNeqSit('initial',this)">Sending initial proposal</div>
+      <div class="chip" onclick="setNeqSit('counter',this)">Received a counter-offer</div>
+      <div class="chip" onclick="setNeqSit('lowball',this)">Received a lowball offer</div>
+      <div class="chip" onclick="setNeqSit('decline',this)">Received a decline</div>
+    </div>
+  </div>
+
+  <!-- INITIAL -->
+  <div id="neq_initial">
+    <div class="card">
+      <div class="card-title">Opening position</div>
+      <div class="g2">
+        <div class="field">
+          <label class="label">Your quoted price ($)</label>
+          <input type="number" id="ni_ask" placeholder="From your pricing strategy" oninput="calcNeqInitial()"/>
+        </div>
+        <div class="field">
+          <label class="label">Your floor / walk-away ($)</label>
+          <input type="number" id="ni_floor" placeholder="From cost calculator" oninput="calcNeqInitial()"/>
+        </div>
+      </div>
+      <div id="ni_analysis" style="display:none;"></div>
+      <div class="field">
+        <label class="label">Tone</label>
+        <div class="toggle-row">
+          <button class="tbtn on" onclick="setNeqTone('direct',this)">Direct</button>
+          <button class="tbtn" onclick="setNeqTone('collaborative',this)">Collaborative</button>
+          <button class="tbtn" onclick="setNeqTone('formal',this)">Formal</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="draftNeq('initial')">Draft opening message →</button>
+    </div>
+  </div>
+
+  <!-- COUNTER -->
+  <div id="neq_counter" style="display:none;">
+    <div class="card">
+      <div class="card-title">Evaluate the counter-offer</div>
+      <div class="g2">
+        <div class="field">
+          <label class="label">Your original ask ($)</label>
+          <input type="number" id="nc_ask" placeholder="" oninput="calcCounter()"/>
+        </div>
+        <div class="field">
+          <label class="label">Their counter ($)</label>
+          <input type="number" id="nc_counter" placeholder="" oninput="calcCounter()"/>
+        </div>
+        <div class="field">
+          <label class="label">Your floor / hard minimum ($)</label>
+          <input type="number" id="nc_floor" placeholder="" oninput="calcCounter()"/>
+        </div>
+        <div class="field">
+          <label class="label">Your target / ideal price ($)</label>
+          <input type="number" id="nc_ideal" placeholder="" oninput="calcCounter()"/>
+        </div>
+      </div>
+      <div id="nc_analysis" style="display:none;"></div>
+    </div>
+    <div class="card" id="nc_optCard" style="display:none;">
+      <div class="card-title">Choose your response</div>
+      <div class="chips" id="nc_optChips">
+        <div class="chip on" onclick="setNcOpt('accept',this)">Accept their offer</div>
+        <div class="chip" onclick="setNcOpt('split',this)">Meet in the middle</div>
+        <div class="chip" onclick="setNcOpt('hold',this)">Hold your price</div>
+        <div class="chip" onclick="setNcOpt('scope',this)">Reduce scope to match</div>
+        <div class="chip" onclick="setNcOpt('decline',this)">Decline respectfully</div>
+      </div>
+      <div class="field" style="margin-top:0.75rem;">
+        <label class="label">Tone</label>
+        <div class="toggle-row">
+          <button class="tbtn on" onclick="setNeqTone('direct',this)">Direct</button>
+          <button class="tbtn" onclick="setNeqTone('collaborative',this)">Collaborative</button>
+          <button class="tbtn" onclick="setNeqTone('formal',this)">Formal</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="draftNeq('counter')">Draft response →</button>
+    </div>
+  </div>
+
+  <!-- LOWBALL -->
+  <div id="neq_lowball" style="display:none;">
+    <div class="callout callout-amber">A lowball offer is an opening position, not a final answer. Respond with your data, not your feelings. Offer a reduced scope at their budget, or hold and explain why.</div>
+    <div class="card">
+      <div class="card-title">Analyze the offer</div>
+      <div class="g2">
+        <div class="field">
+          <label class="label">Their offer ($)</label>
+          <input type="number" id="nlb_offer" oninput="calcLowball()"/>
+        </div>
+        <div class="field">
+          <label class="label">Your floor ($)</label>
+          <input type="number" id="nlb_floor" oninput="calcLowball()"/>
+        </div>
+      </div>
+      <div id="nlb_analysis" style="display:none;"></div>
+      <div class="field">
+        <label class="label">What could you deliver at their budget? (optional)</label>
+        <textarea id="nlb_alt" placeholder="e.g. 3 sessions instead of 8, digital deliverables only, no travel included…"></textarea>
+      </div>
+      <div class="field">
+        <label class="label">Tone</label>
+        <div class="toggle-row">
+          <button class="tbtn on" onclick="setNeqTone('direct',this)">Direct</button>
+          <button class="tbtn" onclick="setNeqTone('collaborative',this)">Collaborative</button>
+          <button class="tbtn" onclick="setNeqTone('formal',this)">Formal</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="draftNeq('lowball')">Draft response →</button>
+    </div>
+  </div>
+
+  <!-- DECLINE -->
+  <div id="neq_decline" style="display:none;">
+    <div class="callout callout-blue">A decline may mean wrong time, wrong budget, or wrong framing — not wrong vendor. Your response determines whether this relationship stays open.</div>
+    <div class="card">
+      <div class="card-title">Decline context</div>
+      <div class="field">
+        <label class="label">Reason they gave</label>
+        <div class="chips" id="declineReasonChips">
+          <div class="chip on" onclick="soloChip(this,'declineReason')">Budget / cost</div>
+          <div class="chip" onclick="soloChip(this,'declineReason')">Chose another vendor</div>
+          <div class="chip" onclick="soloChip(this,'declineReason')">Timing / not now</div>
+          <div class="chip" onclick="soloChip(this,'declineReason')">Scope mismatch</div>
+          <div class="chip" onclick="soloChip(this,'declineReason')">No reason given</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">Your goal in responding</label>
+        <div class="chips" id="declineGoalChips">
+          <div class="chip on" onclick="soloChip(this,'declineGoal')">Stay on their radar</div>
+          <div class="chip" onclick="soloChip(this,'declineGoal')">Offer a smaller entry</div>
+          <div class="chip" onclick="soloChip(this,'declineGoal')">Ask for a referral</div>
+          <div class="chip" onclick="soloChip(this,'declineGoal')">Close the loop</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">Tone</label>
+        <div class="toggle-row">
+          <button class="tbtn on" onclick="setNeqTone('direct',this)">Direct</button>
+          <button class="tbtn" onclick="setNeqTone('collaborative',this)">Collaborative</button>
+          <button class="tbtn" onclick="setNeqTone('formal',this)">Formal</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="draftNeq('decline')">Draft response →</button>
+    </div>
+  </div>
+
+  <!-- Shared draft output -->
+  <div id="neqDraftArea" style="display:none;margin-top:0.5rem;">
+    <div class="draft-eyebrow">Draft message</div>
+    <div class="draft-box" id="neqDraftText"></div>
+    <div class="btn-row"><button class="btn btn-ghost btn-sm" onclick="copyNeq()">Copy</button></div>
+  </div>
+
+</div><!-- end tab5 -->
+
+</main>
+</div><!-- end app -->
+
+<script>
+// =========== STATE ===========
+const S = {
+  vendor:'', client:'', service:'',
+  deliverable:'', clientType:'',
+  needsTravel: false,
+  directRows: [], indirectRows: [],
+  margin: 25,
+  directTotal: 0, indirectTotal: 0, costTotal: 0, floor: 0,
+  strat: null, quotedPrice: 0,
+  travelMode: 'flat', travelTotal: 0,
+  payTerms: 'Net 30',
+  cancelPolicy: 'Full fee for cancellations under 48 hours notice; 50% fee for cancellations under 7 days; no charge beyond 7 days (except non-recoverable travel).',
+  neqSit: 'initial', neqTone: 'direct',
+  ncOpt: 'accept',
+  declineReason: 'Budget / cost',
+  declineGoal: 'Stay on their radar',
+};
+
+// =========== NAV ===========
+function goTab(n) {
+  for(let i=0;i<6;i++){
+    document.getElementById('tab'+i).classList.toggle('active',i===n);
+    document.getElementById('nav'+i).classList.toggle('active',i===n);
+  }
+  rebuildMobileNav(n);
+  window.scrollTo(0,0);
+}
+function rebuildMobileNav(active){
+  const labels=['Setup','Cost Floor','Pricing','Travel','Draft','Negotiate'];
+  const mn=document.getElementById('mobileNav');
+  mn.innerHTML=labels.map((l,i)=>`<div class="mob-tab${i===active?' active':''}" onclick="goTab(${i})">${i+1}·${l}</div>`).join('');
+}
+rebuildMobileNav(0);
+
+// =========== CHIPS ===========
+function soloChip(el,key){
+  el.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  S[key]=el.textContent.trim();
+}
+function toggleChip(el,key){
+  el.classList.toggle('on');
+  const arr=[];
+  el.closest('.chips').querySelectorAll('.chip.on').forEach(c=>arr.push(c.textContent.trim()));
+  S[key]=arr;
+}
+
+// =========== TOGGLE BTNS ===========
+function setToggle(el){
+  el.closest('.toggle-row').querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// =========== SETUP ===========
+function toggleTravel(val,el){
+  setToggle(el);
+  S.needsTravel=val;
+  const navT=document.getElementById('nav3');
+  navT.style.opacity=val?'1':'0.4';
+}
+
+function saveSetup(){
+  S.vendor=document.getElementById('s_vendor').value||'[Your name/business]';
+  S.client=document.getElementById('s_client').value||'[Client name]';
+  S.service=document.getElementById('s_service').value||'[Service description]';
+  markDone(0);
+}
+
+function markDone(n){
+  document.getElementById('nav'+n).classList.add('done');
+}
+
+// =========== COST FLOOR ===========
+let dRowCount=0, iRowCount=0;
+
+function addDirectRow(item='',unit='hrs',qty=0,rate=0){
+  const id=dRowCount++;
+  const tr=document.createElement('tr');
+  tr.id='dr_'+id;
+  tr.innerHTML=`
+    <td><input type="text" value="${item}" placeholder="Cost item" style="font-size:13px;"/></td>
+    <td><select style="width:78px;font-size:12px;padding:5px 6px;">
+      <option${unit==='hrs'?' selected':''}>hrs</option>
+      <option${unit==='days'?' selected':''}>days</option>
+      <option${unit==='units'?' selected':''}>units</option>
+      <option${unit==='flat'?' selected':''}>flat</option>
+    </select></td>
+    <td><input type="number" value="${qty}" min="0" step="0.5" oninput="calcFloor()" style="width:70px;"/></td>
+    <td><input type="number" value="${rate}" min="0" step="1" oninput="calcFloor()" style="width:80px;"/></td>
+    <td class="sub-val" id="ds_${id}">$0</td>
+    <td><button class="add-row-btn" style="padding:2px 6px;" onclick="document.getElementById('dr_${id}').remove();calcFloor()">✕</button></td>
+  `;
+  document.getElementById('directBody').appendChild(tr);
+  calcFloor();
+}
+
+function addIndirectRow(item='',monthly=0,pct=0){
+  const id=iRowCount++;
+  const tr=document.createElement('tr');
+  tr.id='ir_'+id;
+  tr.innerHTML=`
+    <td><input type="text" value="${item}" placeholder="Overhead item" style="font-size:13px;"/></td>
+    <td><input type="number" value="${monthly}" min="0" step="5" oninput="calcFloor()" style="width:90px;"/></td>
+    <td><input type="number" value="${pct}" min="0" max="100" step="5" oninput="calcFloor()" style="width:70px;"/> %</td>
+    <td class="sub-val" id="is_${id}">$0</td>
+    <td><button class="add-row-btn" style="padding:2px 6px;" onclick="document.getElementById('ir_${id}').remove();calcFloor()">✕</button></td>
+  `;
+  document.getElementById('indirectBody').appendChild(tr);
+  calcFloor();
+}
+
+function syncMargin(){
+  S.margin=+document.getElementById('marginSlider').value;
+  document.getElementById('marginLabel').textContent=S.margin+'%';
+}
+
+function calcFloor(){
+  // Direct
+  let dTotal=0;
+  document.getElementById('directBody').querySelectorAll('tr').forEach((tr,i)=>{
+    const inputs=tr.querySelectorAll('input[type=number]');
+    if(inputs.length<2) return;
+    const qty=parseFloat(inputs[0].value)||0;
+    const rate=parseFloat(inputs[1].value)||0;
+    const sub=qty*rate;
+    dTotal+=sub;
+    const el=tr.querySelector('.sub-val');
+    if(el) el.textContent='$'+Math.round(sub).toLocaleString();
+  });
+  // Indirect
+  let iTotal=0;
+  document.getElementById('indirectBody').querySelectorAll('tr').forEach((tr)=>{
+    const inputs=tr.querySelectorAll('input[type=number]');
+    if(inputs.length<2) return;
+    const monthly=parseFloat(inputs[0].value)||0;
+    const pct=parseFloat(inputs[1].value)||0;
+    const sub=monthly*(pct/100);
+    iTotal+=sub;
+    const el=tr.querySelector('.sub-val');
+    if(el) el.textContent='$'+Math.round(sub).toLocaleString();
+  });
+  const total=dTotal+iTotal;
+  const floor=total*(1+S.margin/100);
+  S.directTotal=dTotal; S.indirectTotal=iTotal;
+  S.costTotal=total; S.floor=floor;
+  document.getElementById('fb_direct').textContent='$'+Math.round(dTotal).toLocaleString();
+  document.getElementById('fb_indirect').textContent='$'+Math.round(iTotal).toLocaleString();
+  document.getElementById('fb_total').textContent='$'+Math.round(total).toLocaleString();
+  document.getElementById('fb_margin').textContent=S.margin+'%';
+  document.getElementById('fb_floor').textContent='$'+Math.round(floor).toLocaleString();
+  updatePriceCompare();
+  markDone(1);
+}
+
+// Pre-fill with blank rows
+addDirectRow('',  'hrs', 0, 0);
+addDirectRow('',  'hrs', 0, 0);
+addDirectRow('',  'flat',1, 0);
+addIndirectRow('',0,0);
+addIndirectRow('',0,0);
+
+// =========== PRICING STRATEGY ===========
+const stratTradeoffs = {
+  unit: 'Unit-based pricing gives clients budget flexibility and makes your pricing easy to compare. The risk: scope can expand without additional pay. Define your units tightly.',
+  value: 'Value-based pricing lets you earn relative to impact, not time. Requires clear articulation of outcomes and strong positioning. Harder to sell to procurement-driven clients.',
+  pilot: 'A pilot reduces the client\'s risk and gets you in the door. Price it to cover costs and demonstrate value — not as a deep discount. Define a clear path to a full engagement afterward.',
+  annual: 'Long-term contracts give you income certainty and reduce client churn. Offer a modest volume discount (10–20%) in exchange for commitment. Include an annual review or escalation clause.',
+};
+
+function pickStrat(key){
+  ['unit','value','pilot','annual'].forEach(k=>{
+    document.getElementById('sc_'+k).classList.toggle('on',k===key);
+  });
+  S.strat=key;
+  document.getElementById('stratTradeoffs').style.display='block';
+  document.getElementById('stratTradeoffs').textContent=stratTradeoffs[key];
+  renderPriceInputs(key);
+}
+
+function renderPriceInputs(key){
+  const div=document.getElementById('priceInputs');
+  const floor=S.floor;
+  if(key==='unit'){
+    div.innerHTML=`
+      <div class="g2">
+        <div class="field"><label class="label">Unit label (e.g. "per session", "per hour")</label>
+        <input type="text" id="pi_unitLabel" placeholder="per session"/></div>
+        <div class="field"><label class="label">Number of units in this contract</label>
+        <input type="number" id="pi_units" value="1" min="1" step="1" oninput="calcStratPrice()"/></div>
+      </div>
+      <div class="field"><label class="label">Rate per unit ($)</label>
+      <input type="number" id="pi_rate" value="${Math.round(floor)}" min="0" step="10" oninput="calcStratPrice()"/>
+      <div class="hint">Your floor per unit: $${floor>0?Math.round(floor/1):'—'} (based on 1 unit)</div></div>`;
+  } else if(key==='value'){
+    div.innerHTML=`
+      <div class="field"><label class="label">Total engagement value-based price ($)</label>
+      <input type="number" id="pi_value" value="${Math.round(floor*1.4)}" min="0" step="100" oninput="calcStratPrice()"/>
+      <div class="hint">Value pricing typically runs 30–100% above cost floor. Floor: $${Math.round(floor).toLocaleString()}</div></div>
+      <div class="field"><label class="label">Value justification (what outcome does the client get?)</label>
+      <textarea id="pi_value_just" placeholder="e.g. Reduced staff turnover, faster time-to-competency, measurable program outcomes…"></textarea></div>`;
+  } else if(key==='pilot'){
+    div.innerHTML=`
+      <div class="g2">
+        <div class="field"><label class="label">Pilot duration or scope</label>
+        <input type="text" id="pi_pilotScope" placeholder="e.g. 3 sessions over 60 days"/></div>
+        <div class="field"><label class="label">Pilot price ($)</label>
+        <input type="number" id="pi_pilotPrice" value="${Math.round(floor)}" min="0" step="50" oninput="calcStratPrice()"/>
+        <div class="hint">Floor: $${Math.round(floor).toLocaleString()}</div></div>
+      </div>
+      <div class="field"><label class="label">Path to full engagement after pilot</label>
+      <textarea id="pi_pilotPath" placeholder="e.g. Upon successful pilot, propose 12-session annual contract at…"></textarea></div>`;
+  } else if(key==='annual'){
+    div.innerHTML=`
+      <div class="g2">
+        <div class="field"><label class="label">Total annual deliverables</label>
+        <input type="text" id="pi_annualScope" placeholder="e.g. Up to 20 sessions per year"/></div>
+        <div class="field"><label class="label">Annual contract price ($)</label>
+        <input type="number" id="pi_annualPrice" value="${Math.round(floor*1.15)}" min="0" step="100" oninput="calcStratPrice()"/>
+        <div class="hint">Floor: $${Math.round(floor).toLocaleString()}</div></div>
+      </div>
+      <div class="field"><label class="label">Renewal / escalation terms</label>
+      <input type="text" id="pi_annualRenew" placeholder="e.g. Annual renewal with 5% rate adjustment; 30-day written notice to terminate"/></div>`;
+  }
+  document.getElementById('priceCompare').style.display='none';
+  setTimeout(calcStratPrice,50);
+}
+
+function calcStratPrice(){
+  let price=0;
+  const k=S.strat;
+  if(!k) return;
+  if(k==='unit'){
+    const units=parseFloat(document.getElementById('pi_units')?.value)||1;
+    const rate=parseFloat(document.getElementById('pi_rate')?.value)||0;
+    price=units*rate;
+  } else if(k==='value'){
+    price=parseFloat(document.getElementById('pi_value')?.value)||0;
+  } else if(k==='pilot'){
+    price=parseFloat(document.getElementById('pi_pilotPrice')?.value)||0;
+  } else if(k==='annual'){
+    price=parseFloat(document.getElementById('pi_annualPrice')?.value)||0;
+  }
+  S.quotedPrice=price;
+  updatePriceCompare();
+}
+
+function updatePriceCompare(){
+  if(!S.strat||S.quotedPrice===0) return;
+  const pc=document.getElementById('priceCompare');
+  pc.style.display='block';
+  const floor=S.floor;
+  const q=S.quotedPrice;
+  const room=q-floor;
+  const roomPct=floor>0?Math.round((room/floor)*100):0;
+  document.getElementById('pc_floor').textContent='$'+Math.round(floor).toLocaleString();
+  document.getElementById('pc_quote').textContent='$'+Math.round(q).toLocaleString();
+  document.getElementById('pc_room').textContent='$'+Math.round(room).toLocaleString();
+  const maxRef=Math.max(q,floor)*1.05;
+  document.getElementById('pc_quotebar').style.width=Math.min(100,Math.round((q/maxRef)*100))+'%';
+  const roomBar=document.getElementById('pc_roombar');
+  const roomW=Math.min(100,Math.max(0,Math.round((room/maxRef)*100)));
+  roomBar.style.width=roomW+'%';
+  roomBar.style.background=room<0?'var(--red)':room<floor*0.1?'#d4851a':'var(--accent)';
+  const v=document.getElementById('pc_verdict');
+  if(q<floor){
+    v.className='callout callout-red';
+    v.textContent='Your quoted price is below your floor. You would lose $'+Math.round(Math.abs(room)).toLocaleString()+' on this engagement. Raise your price or reduce your costs.';
+  } else if(roomPct<10){
+    v.className='callout callout-amber';
+    v.textContent='Thin margin. You have $'+Math.round(room).toLocaleString()+' ('+roomPct+'%) above floor. Limited room to negotiate if the client pushes back.';
+  } else {
+    v.className='callout callout-green';
+    v.textContent='Solid position. You have $'+Math.round(room).toLocaleString()+' ('+roomPct+'%) above floor. You can absorb minor negotiation without going below cost.';
+  }
+  markDone(2);
+}
+
+function stratNext(){
+  if(S.needsTravel) goTab(3); else goTab(4);
+}
+
+// =========== TRAVEL ===========
+function setTMode(mode,el){
+  setToggle(el);
+  S.travelMode=mode;
+  const rl=document.getElementById('t_rateLabel');
+  if(mode==='mileage') rl.textContent='Rate per mile ($) — IRS standard: $0.67';
+  else if(mode==='actual') rl.textContent='Estimated cost per trip ($)';
+  else if(mode==='combo') rl.textContent='Flat base fee per trip ($)';
+  else rl.textContent='Flat fee per trip ($)';
+  calcTravel();
+}
+
+function calcTravel(){
+  const trips=parseFloat(document.getElementById('t_trips')?.value)||0;
+  const rate=parseFloat(document.getElementById('t_rate')?.value)||0;
+  const lodge=parseFloat(document.getElementById('t_lodging')?.value)||0;
+  const nights=parseFloat(document.getElementById('t_nights')?.value)||0;
+  const other=parseFloat(document.getElementById('t_other')?.value)||0;
+  const perTrip=rate+(lodge*nights)+other;
+  const total=perTrip*trips;
+  S.travelTotal=total;
+  document.getElementById('tv_base').textContent='$'+Math.round(rate).toLocaleString();
+  document.getElementById('tv_lodge').textContent='$'+Math.round(lodge*nights).toLocaleString();
+  document.getElementById('tv_other').textContent='$'+Math.round(other).toLocaleString();
+  document.getElementById('tv_trips').textContent=trips;
+  document.getElementById('tv_total').textContent='$'+Math.round(total).toLocaleString();
+  markDone(3);
+}
+
+// =========== PAYMENT / CANCEL ===========
+function setPT(val,el){ setToggle(el); S.payTerms=val; }
+function setCP(val,el){ setToggle(el); S.cancelPolicy=val; }
+
+// =========== PROPOSAL DRAFT ===========
+function buildDraft(){
+  const date=document.getElementById('p_date').value||'[Date]';
+  const start=document.getElementById('p_start').value||'[Start date]';
+  const scope=document.getElementById('p_scope').value||'[Scope of services]';
+  const quals=document.getElementById('p_quals').value||'[Qualifications]';
+  const excl=document.getElementById('p_exclusions').value||'';
+  const valid=document.getElementById('p_valid').value||'30';
+  const travelLine=S.needsTravel&&S.travelTotal>0
+    ? `\n  Travel & reimbursable expenses:   $${Math.round(S.travelTotal).toLocaleString()} (estimated)`
+    : '';
+  const totalContract=S.quotedPrice+(S.needsTravel?S.travelTotal:0);
+  const exclLine=excl?`\n\nEXCLUSIONS\nThe following are not included in this proposal:\n${excl}`:'';
+  const stratLabel={unit:'Per-unit rate',value:'Value-based flat fee',pilot:'Pilot engagement',annual:'Annual contract'}[S.strat]||'Contract fee';
+  const text=
+`VENDOR SERVICES PROPOSAL
+${date}
+
+FROM:  ${S.vendor}
+TO:    ${S.client}
+
+RE:    ${S.service}
+
+─────────────────────────────────────────────
+SCOPE OF SERVICES
+─────────────────────────────────────────────
+${scope}
+${exclLine}
+
+─────────────────────────────────────────────
+QUALIFICATIONS
+─────────────────────────────────────────────
+${quals}
+
+─────────────────────────────────────────────
+PRICING
+─────────────────────────────────────────────
+Pricing model: ${stratLabel}
+
+  Service fee:                       $${Math.round(S.quotedPrice).toLocaleString()}${travelLine}
+  ─────────────────────────────────
+  Total contract value:              $${Math.round(totalContract).toLocaleString()}
+
+─────────────────────────────────────────────
+PAYMENT TERMS
+─────────────────────────────────────────────
+  Payment terms:     ${S.payTerms} upon invoice submission
+  Cancellation:      ${S.cancelPolicy}
+  Late fees:         1.5% per month on overdue balances
+
+─────────────────────────────────────────────
+TERMS & CONDITIONS
+─────────────────────────────────────────────
+  • This proposal is valid for ${valid} days from the date above.
+  • Services are provided as an independent contractor.
+  • Proof of insurance available upon request.
+  • Any changes to scope require written agreement.
+
+─────────────────────────────────────────────
+ACCEPTANCE
+─────────────────────────────────────────────
+To proceed, please confirm acceptance in writing or sign below.
+
+Accepted by:
+Signature: ___________________________ Date: ___________
+Name/Title: __________________________
+
+Submitted by:
+${S.vendor}`;
+
+  document.getElementById('draftText').textContent=text;
+  document.getElementById('draftArea').style.display='block';
+  document.getElementById('draftArea').scrollIntoView({behavior:'smooth'});
+  markDone(4);
+}
+
+function copyDraft(){
+  const t=document.getElementById('draftText').textContent;
+  navigator.clipboard.writeText(t).catch(()=>{
+    const r=document.createRange();
+    r.selectNodeContents(document.getElementById('draftText'));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(r);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+  });
+}
+
+// =========== NEGOTIATION ===========
+function setNeqSit(sit,el){
+  el.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  S.neqSit=sit;
+  ['initial','counter','lowball','decline'].forEach(s=>{
+    document.getElementById('neq_'+s).style.display=s===sit?'block':'none';
+  });
+  document.getElementById('neqDraftArea').style.display='none';
+}
+
+function setNeqTone(t,el){ setToggle(el); S.neqTone=t; }
+function setNcOpt(o,el){
+  el.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  S.ncOpt=o;
+}
+
+function calcNeqInitial(){
+  const ask=parseFloat(document.getElementById('ni_ask')?.value)||0;
+  const floor=parseFloat(document.getElementById('ni_floor')?.value)||S.floor||0;
+  if(!ask||!floor) return;
+  const room=ask-floor;
+  const roomPct=floor>0?Math.round((room/floor)*100):0;
+  const div=document.getElementById('ni_analysis');
+  div.style.display='block';
+  div.innerHTML=renderGaugePair([
+    {label:'Floor',val:'$'+Math.round(floor).toLocaleString(),pct:80,color:'var(--border2)'},
+    {label:'Your ask',val:'$'+Math.round(ask).toLocaleString(),pct:100,color:'var(--accent)'},
+    {label:'Negotiation room',val:'$'+Math.round(room).toLocaleString()+' ('+roomPct+'%)',pct:Math.min(100,roomPct),color:room<0?'var(--red)':roomPct<10?'#d4851a':'var(--accent2)'},
+  ])+(room<0?`<div class="callout callout-red">Your ask is below your floor. Raise it before sending.</div>`
+    :roomPct<15?`<div class="callout callout-amber">Slim margin. Consider whether you can absorb any negotiation.</div>`
+    :`<div class="callout callout-green">Good position. You have room to negotiate without going below cost.</div>`);
+}
+
+function calcCounter(){
+  const ask=parseFloat(document.getElementById('nc_ask')?.value)||0;
+  const counter=parseFloat(document.getElementById('nc_counter')?.value)||0;
+  const floor=parseFloat(document.getElementById('nc_floor')?.value)||S.floor||0;
+  const ideal=parseFloat(document.getElementById('nc_ideal')?.value)||ask;
+  if(!ask||!counter||!floor) return;
+  const gapFromAsk=ask-counter;
+  const gapPct=ask>0?Math.round((gapFromAsk/ask)*100):0;
+  const aboveFloor=counter-floor;
+  const div=document.getElementById('nc_analysis');
+  div.style.display='block';
+  let verdict='';
+  if(counter<floor){
+    verdict=`<div class="callout callout-red">Their offer is $${Math.round(Math.abs(aboveFloor)).toLocaleString()} below your floor. Accepting it means losing money. Reduce scope or decline.</div>`;
+  } else if(counter>=ideal){
+    verdict=`<div class="callout callout-green">Their counter meets or exceeds your target. Strong position to accept.</div>`;
+  } else {
+    verdict=`<div class="callout callout-amber">Their offer is $${Math.round(gapFromAsk).toLocaleString()} (${gapPct}%) below your ask, but $${Math.round(aboveFloor).toLocaleString()} above your floor. Room to negotiate.</div>`;
+  }
+  div.innerHTML=renderGaugePair([
+    {label:'Your floor',val:'$'+Math.round(floor).toLocaleString(),pct:60,color:'var(--border2)'},
+    {label:'Their counter',val:'$'+Math.round(counter).toLocaleString(),pct:Math.min(100,Math.round((counter/ask)*100)),color:counter<floor?'var(--red)':'var(--accent)'},
+    {label:'Your ask',val:'$'+Math.round(ask).toLocaleString(),pct:100,color:'var(--ink)'},
+  ])+verdict;
+  document.getElementById('nc_optCard').style.display='block';
+}
+
+function calcLowball(){
+  const offer=parseFloat(document.getElementById('nlb_offer')?.value)||0;
+  const floor=parseFloat(document.getElementById('nlb_floor')?.value)||S.floor||0;
+  if(!offer||!floor) return;
+  const gap=floor-offer;
+  const gapPct=floor>0?Math.round((gap/floor)*100):0;
+  const div=document.getElementById('nlb_analysis');
+  div.style.display='block';
+  div.innerHTML=renderGaugePair([
+    {label:'Their offer',val:'$'+Math.round(offer).toLocaleString(),pct:Math.min(100,Math.round((offer/floor)*100)),color:'var(--red)'},
+    {label:'Your floor',val:'$'+Math.round(floor).toLocaleString(),pct:100,color:'var(--accent)'},
+  ])+(gap>0?`<div class="callout callout-red">Their offer is $${Math.round(gap).toLocaleString()} (${gapPct}%) below your floor. Accepting as-is is not viable.</div>`
+    :`<div class="callout callout-green">Their offer is at or above your floor. There may be room to work with.</div>`);
+}
+
+function renderGaugePair(rows){
+  return rows.map(r=>`
+    <div class="score-row">
+      <div class="sr-lbl">${r.label}</div>
+      <div class="sr-bar"><div class="gauge-track"><div class="gauge-fill" style="width:${r.pct}%;background:${r.color}"></div></div></div>
+      <div class="sr-val">${r.val}</div>
+    </div>`).join('');
+}
+
+function draftNeq(type){
+  const v=S.vendor||'[your name]';
+  const c=S.client||'[client name]';
+  const svc=S.service||'[services]';
+  const tone=S.neqTone;
+
+  const open={
+    direct:'Thank you for your time.',
+    collaborative:'I appreciate the opportunity to work with you on this.',
+    formal:'Please find the following in response to our recent discussions.',
+  }[tone];
+
+  let msg='';
+
+  if(type==='initial'){
+    const ask=parseFloat(document.getElementById('ni_ask')?.value)||S.quotedPrice||0;
+    msg=`${open}
+
+I am writing to formalize my proposal for ${svc} services.
+
+Based on the scope we discussed, my quoted price is $${Math.round(ask).toLocaleString()}.
+
+This reflects the full cost of preparation, delivery, and follow-through, including a reasonable margin to sustain the quality of service you can expect.
+
+I am confident this engagement will deliver measurable value, and I look forward to the opportunity to demonstrate that.
+
+Please let me know if you have questions or would like to schedule a call to discuss further. I am happy to walk through any part of this proposal.
+
+— ${v}`;
+
+  } else if(type==='counter'){
+    const ask=parseFloat(document.getElementById('nc_ask')?.value)||0;
+    const counter=parseFloat(document.getElementById('nc_counter')?.value)||0;
+    const floor=parseFloat(document.getElementById('nc_floor')?.value)||S.floor||0;
+    const opt=S.ncOpt;
+
+    if(opt==='accept'){
+      msg=`${open}
+
+Thank you for your response. I am happy to accept your offer of $${Math.round(counter).toLocaleString()} for ${svc}.
+
+I will proceed on that basis and send a confirmation of scope and terms for your review.
+
+— ${v}`;
+    } else if(opt==='split'){
+      const mid=Math.round((ask+counter)/2);
+      msg=`${open}
+
+Thank you for your response. I appreciate you sharing your position.
+
+My original quote was $${Math.round(ask).toLocaleString()}, and your counter came in at $${Math.round(counter).toLocaleString()}. To move this forward, I am prepared to meet in the middle at $${mid.toLocaleString()}.
+
+This reflects a genuine effort to find workable ground while ensuring the engagement is fully resourced to deliver on what I have committed to.
+
+Please let me know if this works for your team.
+
+— ${v}`;
+    } else if(opt==='hold'){
+      msg=`${open}
+
+Thank you for your response. I have reviewed your counter-offer of $${Math.round(counter).toLocaleString()}.
+
+I want to be transparent: my original quote of $${Math.round(ask).toLocaleString()} is based on the actual costs of delivering this engagement at the level of quality I am committed to. I am not in a position to reduce that price for the same scope without compromising the work.
+
+If budget is a constraint, I am glad to discuss a reduced scope option that fits $${Math.round(counter).toLocaleString()}. Otherwise, my price stands at $${Math.round(ask).toLocaleString()}.
+
+I hope we can find a path forward — let me know how you would like to proceed.
+
+— ${v}`;
+    } else if(opt==='scope'){
+      msg=`${open}
+
+Thank you for your response. I understand budget is a factor.
+
+My full scope is priced at $${Math.round(ask).toLocaleString()}. I can work within $${Math.round(counter).toLocaleString()} by adjusting the scope — specifically by [describe what you would reduce or remove].
+
+This would still deliver the core value of the engagement. If that adjusted scope works for your team, I am ready to move forward.
+
+— ${v}`;
+    } else if(opt==='decline'){
+      msg=`${open}
+
+Thank you for your response and for taking the time to consider my proposal.
+
+After careful review, I am not able to accept the offer of $${Math.round(counter).toLocaleString()} for the proposed scope. My pricing reflects the full cost of delivering this work at the standard I maintain.
+
+I hope we can find an opportunity to work together in the future under terms that work for both of us. I will stay in touch.
+
+— ${v}`;
+    }
+
+  } else if(type==='lowball'){
+    const offer=parseFloat(document.getElementById('nlb_offer')?.value)||0;
+    const floor=parseFloat(document.getElementById('nlb_floor')?.value)||S.floor||0;
+    const alt=document.getElementById('nlb_alt')?.value||'';
+    msg=`${open}
+
+Thank you for your offer of $${Math.round(offer).toLocaleString()} for ${svc}.
+
+I want to be straightforward with you: my floor for the proposed scope is $${Math.round(floor).toLocaleString()}, which reflects actual costs and a standard operating margin. Accepting $${Math.round(offer).toLocaleString()} for the full scope as discussed would not be financially viable.
+
+I see two paths forward:
+
+1. Proceed with the full scope at $${Math.round(floor).toLocaleString()} (or higher).
+${alt?'2. Proceed with a reduced scope — specifically: '+alt+'\n   — at or near your $'+Math.round(offer).toLocaleString()+' budget.':'2. We define a reduced scope together that fits your budget.'}
+
+I am genuinely interested in working with you, and I want to make this viable. Let me know which direction makes sense and I will put together the details.
+
+— ${v}`;
+
+  } else if(type==='decline'){
+    const reason=S.declineReason;
+    const goal=S.declineGoal;
+    let goalLine='';
+    if(goal==='Stay on their radar') goalLine=`\n\nI would welcome the opportunity to reconnect when timing or budget aligns, and I hope you will keep ${v} in mind for future needs.`;
+    else if(goal==='Offer a smaller entry') goalLine=`\n\nIf it would be helpful, I am also available for a smaller, scoped engagement that may fit within current constraints. I am happy to discuss what that could look like.`;
+    else if(goal==='Ask for a referral') goalLine=`\n\nIf you know of colleagues or organizations who may benefit from these services, a referral would be genuinely appreciated.`;
+    else goalLine='';
+    msg=`${open}
+
+Thank you for letting me know, and for the time you invested in reviewing my proposal.
+
+I understand${reason==='Budget / cost'?' that budget constraints played a role':reason==='Chose another vendor'?' that you have moved forward with another provider':reason==='Timing / not now'?' that the timing is not right at this point':reason==='Scope mismatch'?' that the scope was not the right fit':' the decision'}.${goalLine}
+
+I wish you and your team well, and I remain open to future conversations.
+
+— ${v}`;
+  }
+
+  document.getElementById('neqDraftText').textContent=msg;
+  document.getElementById('neqDraftArea').style.display='block';
+  document.getElementById('neqDraftArea').scrollIntoView({behavior:'smooth'});
+}
+
+function copyNeq(){
+  const t=document.getElementById('neqDraftText').textContent;
+  navigator.clipboard.writeText(t).catch(()=>{
+    const r=document.createRange();
+    r.selectNodeContents(document.getElementById('neqDraftText'));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(r);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+  });
+}
+
+// =========== INIT ===========
+// Travel tab gated
+document.getElementById('nav3').style.opacity='0.4';
+// Default margin label
+document.getElementById('marginLabel').textContent='25%';
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done"
